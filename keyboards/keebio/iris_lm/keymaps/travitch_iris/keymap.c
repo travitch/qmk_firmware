@@ -16,7 +16,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
   //├────────┼────────┼────────┼────────┼────────┼────────┤                          ├────────┼────────┼────────┼────────┼────────┼────────┤
      MT(MOD_LGUI, KC_TAB), KC_Q, KC_W, KC_E, KC_R,    KC_T,                            KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,   MT(MOD_RGUI, KC_BSLS),
   //├────────┼────────┼────────┼────────┼────────┼────────┤                          ├────────┼────────┼────────┼────────┼────────┼────────┤
-     LT(QUICKSYM, KC_GRAVE), KC_A,  KC_S,  KC_D,  KC_F,    KC_G,                       KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, LT(QUICKSYM, KC_QUOT),
+     LT(QUICKSYM, KC_GRAVE), KC_A,  KC_S,  MT(MOD_LALT, KC_D),  MT(MOD_LCTL, KC_F),    KC_G,                       KC_H,    MT(MOD_LCTL, KC_J),    MT(MOD_RALT, KC_K),    KC_L,    KC_SCLN, LT(QUICKSYM, KC_QUOT),
   //├────────┼────────┼────────┼────────┼────────┼────────┼────────┐        ┌────────┼────────┼────────┼────────┼────────┼────────┼────────┤
      KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_LALT,          KC_LALT,  KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
   //└────────┴────────┴────────┴───┬────┴───┬────┴───┬────┴───┬────┘        └───┬────┴───┬────┴───┬────┴───┬────┴────────┴────────┴────────┘
@@ -45,15 +45,36 @@ void keyboard_post_init_user(void) {
   rgb_matrix_enable();
 }
 
-#define C_NONE {0, 0, 0}
-#define C_RED {255, 0, 0}
-#define C_MAG {175, 0, 255}
-#define C_GRN {0, 255, 0}
-#define C_BLUE {0, 0, 255}
-#define C_ORNG {255, 200, 0}
+typedef struct color {
+  uint8_t r;
+  uint8_t g;
+  uint8_t b;
+} color_t;
 
-const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
-  [_QWERTY] = {
+#define C_NONE (color_t){.r=0, .g=0, .b=0}
+#define C_RED (color_t){.r=255, .g=0, .b=0}
+#define C_MAG (color_t){.r=175, .g=0, .b=255}
+#define C_GRN (color_t){.r=0, .g=255, .b=0}
+#define C_BLUE (color_t){.r=0, .g=0, .b=255}
+#define C_ORNG (color_t){.r=255, .g=200, .b=0}
+
+// This is a copy of the generated layout macro, but with the placeholders substituted for
+// type-correct values (colors instead of keys)
+#define LED_LAYOUT(k0A, k0B, k0C, k0D, k0E, k0F, k5F, k5E, k5D, k5C, k5B, k5A, k1A, k1B, k1C, k1D, k1E, k1F, k6F, k6E, k6D, k6C, k6B, k6A, k2A, k2B, k2C, k2D, k2E, k2F, k7F, k7E, k7D, k7C, k7B, k7A, k3A, k3B, k3C, k3D, k3E, k3F, k4F, k9F, k8F, k8E, k8D, k8C, k8B, k8A, k4C, k4D, k4E, k9E, k9D, k9C) { \
+    { k0A, k0B, k0C, k0D, k0E, k0F }, \
+    { k1A, k1B, k1C, k1D, k1E, k1F }, \
+    { k2A, k2B, k2C, k2D, k2E, k2F }, \
+    { k3A, k3B, k3C, k3D, k3E, k3F }, \
+    { C_NONE, C_NONE, k4C, k4D, k4E, k4F }, \
+    { k5A, k5B, k5C, k5D, k5E, k5F }, \
+    { k6A, k6B, k6C, k6D, k6E, k6F }, \
+    { k7A, k7B, k7C, k7D, k7E, k7F }, \
+    { k8A, k8B, k8C, k8D, k8E, k8F }, \
+    { C_NONE, C_NONE, k9C, k9D, k9E, k9F } \
+}
+
+const color_t PROGMEM ledmap[][MATRIX_ROWS][MATRIX_COLS] = {
+  [_QWERTY] = LED_LAYOUT(
 
   //┌────────┬────────┬────────┬────────┬────────┬────────┐                          ┌────────┬────────┬────────┬────────┬────────┬────────┐
       C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,                             C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,
@@ -66,9 +87,9 @@ const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
   //└────────┴────────┴────────┴───┬────┴───┬────┴───┬────┴───┬────┘        └───┬────┴───┬────┴───┬────┴───┬────┴────────┴────────┴────────┘
                                      C_NONE,  C_NONE,  C_NONE,                    C_NONE,  C_NONE,  C_NONE
                                 // └────────┴────────┴────────┘                 └────────┴────────┴────────┘
-  },
+                     ),
 
-    [QUICKSYM] = {
+  [QUICKSYM] = LED_LAYOUT(
 
   //┌────────┬────────┬────────┬────────┬────────┬────────┐                          ┌────────┬────────┬────────┬────────┬────────┬────────┐
       C_MAG ,  C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,                             C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,  C_NONE,
@@ -81,22 +102,19 @@ const uint8_t PROGMEM ledmap[][RGB_MATRIX_LED_COUNT][3] = {
   //└────────┴────────┴────────┴───┬────┴───┬────┴───┬────┴───┬────┘        └───┬────┴───┬────┴───┬────┴───┬────┴────────┴────────┴────────┘
                                      C_NONE,  C_NONE,  C_NONE,                    C_NONE,  C_NONE,  C_NONE
                                 // └────────┴────────┴────────┘                 └────────┴────────┴────────┘
-  }
+                      )
 };
 
+extern led_config_t g_led_config;
+
 void set_layer_color(int layer) {
-  for (int i = 0; i < RGB_MATRIX_LED_COUNT; i++) {
-    HSV hsv = {
-      .h = pgm_read_byte(&ledmap[layer][i][0]),
-      .s = pgm_read_byte(&ledmap[layer][i][1]),
-      .v = pgm_read_byte(&ledmap[layer][i][2]),
-    };
-    if (!hsv.h && !hsv.s && !hsv.v) {
-        rgb_matrix_set_color( i, 0, 0, 0 );
-    } else {
-        RGB rgb = hsv_to_rgb( hsv );
-        float f = (float)rgb_matrix_config.hsv.v / UINT8_MAX;
-        rgb_matrix_set_color( i, f * rgb.r, f * rgb.g, f * rgb.b );
+  for (int row = 0; row < MATRIX_ROWS; ++row) {
+    for (int col = 0; col < MATRIX_COLS; ++col) {
+      uint8_t led_idx = g_led_config.matrix_co[row][col];
+      if (led_idx != NO_LED) {
+        color_t c = ledmap[layer][row][col];
+        rgb_matrix_set_color(led_idx, c.r, c.g, c.b);
+      }
     }
   }
 }
